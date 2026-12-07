@@ -67,13 +67,15 @@ foreach ( $images_cat as $slug => $fichier ) {
 }
 WP_CLI::log( 'Images des catégories en place.' );
 
-// paiement express (Amazon Pay, Link) masqué pour garder une page de commande simple
+// Stripe : formulaire de carte classique (le paiement est confirmé au retour sur le site, sans webhook,
+// ce qui marche en local) et paiements express (Amazon Pay, Link) masqués pour garder une page simple
 $stripe = get_option( 'woocommerce_stripe_settings', array() );
 if ( $stripe ) {
-	$stripe['express_checkout'] = 'no';
-	$stripe['payment_request']  = 'no';
-	$stripe['amazon_pay']       = 'no';
+	$stripe['optimized_checkout_element'] = 'no';
+	$stripe['express_checkout']           = 'no';
+	$stripe['payment_request']            = 'no';
 	update_option( 'woocommerce_stripe_settings', $stripe );
+	WP_CLI::log( 'Stripe : formulaire de carte classique, sans paiement express.' );
 }
 
 WP_CLI::success( 'Identité appliquée.' );

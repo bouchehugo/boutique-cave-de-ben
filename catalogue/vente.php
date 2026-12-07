@@ -165,17 +165,27 @@ if ( ! $zone ) {
 	$zone->add_location( 'FR', 'country' );
 	$zone->save();
 
-	$methodes = array(
-		array( 'flat_rate', array( 'title' => 'Colissimo à domicile', 'tax_status' => 'taxable', 'cost' => '7.90' ) ),
-		array( 'flat_rate', array( 'title' => 'Point relais', 'tax_status' => 'taxable', 'cost' => '4.90' ) ),
-		array( 'free_shipping', array( 'title' => 'Livraison offerte (dès 80 €)', 'requires' => 'min_amount', 'min_amount' => '80', 'ignore_discounts' => 'no' ) ),
-	);
-	foreach ( $methodes as $m ) {
-		$instance = $zone->add_shipping_method( $m[0] );
-		update_option( 'woocommerce_' . $m[0] . '_' . $instance . '_settings', $m[1] );
-	}
-	WP_CLI::log( 'Zone France : Colissimo 7,90 €, point relais 4,90 €, offerte dès 80 €.' );
+	$zone->add_shipping_method( 'flat_rate' );
+	$zone->add_shipping_method( 'flat_rate' );
+	$zone->add_shipping_method( 'free_shipping' );
 }
+// Les frais de port se saisissent HT dans WooCommerce (la TVA à 20 % s'ajoute dessus) :
+// 6,58 € HT = 7,90 € TTC et 4,08 € HT = 4,90 € TTC pour le client.
+$reglages = array(
+	array( 'title' => 'Colissimo à domicile', 'tax_status' => 'taxable', 'cost' => '6.58' ),
+	array( 'title' => 'Point relais', 'tax_status' => 'taxable', 'cost' => '4.08' ),
+);
+$i = 0;
+foreach ( $zone->get_shipping_methods() as $methode ) {
+	if ( 'flat_rate' === $methode->id && isset( $reglages[ $i ] ) ) {
+		update_option( 'woocommerce_flat_rate_' . $methode->instance_id . '_settings', $reglages[ $i ] );
+		$i++;
+	}
+	if ( 'free_shipping' === $methode->id ) {
+		update_option( 'woocommerce_free_shipping_' . $methode->instance_id . '_settings', array( 'title' => 'Livraison offerte (dès 80 €)', 'requires' => 'min_amount', 'min_amount' => '80', 'ignore_discounts' => 'no' ) );
+	}
+}
+WP_CLI::log( 'Zone France : Colissimo 7,90 € TTC, point relais 4,90 € TTC, offerte dès 80 €.' );
 update_option( 'woocommerce_ship_to_countries', 'specific' );
 update_option( 'woocommerce_specific_ship_to_countries', array( 'FR' ) );
 update_option( 'woocommerce_allowed_countries', 'specific' );
