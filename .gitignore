@@ -1,0 +1,24 @@
+# secrets
+.env
+*.env.local
+
+# coeur de WordPress (se réinstalle)
+wordpress/
+wp-admin/
+wp-includes/
+wp-*.php
+xmlrpc.php
+license.txt
+readme.html
+
+# extensions tierces, cache et médias du site local
+wp-content/plugins/
+wp-content/upgrade/
+wp-content/cache/
+wp-content/uploads/
+
+# divers
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

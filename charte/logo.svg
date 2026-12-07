@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 100" width="360" height="100">
+  <g fill="#6B1E2E">
+    <circle cx="30" cy="34" r="8"/><circle cx="47" cy="34" r="8"/><circle cx="64" cy="34" r="8"/>
+    <circle cx="38" cy="49" r="8"/><circle cx="55" cy="49" r="8"/>
+    <circle cx="47" cy="64" r="8"/>
+  </g>
+  <path d="M47 26 C47 16 54 12 62 12" stroke="#B08D57" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M55 17 C62 8 72 10 74 16 C66 20 60 20 55 17 Z" fill="#B08D57"/>
+  <text x="90" y="52" font-family="Playfair Display, Georgia, serif" font-size="32" font-weight="700" fill="#6B1E2E">La Cave de Ben</text>
+  <text x="92" y="76" font-family="Lato, Arial, sans-serif" font-size="13" letter-spacing="3" fill="#B08D57">CAVISTE · PARIS</text>
+</svg>
