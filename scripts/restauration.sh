@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Git Bash ne doit pas convertir les chemins internes aux conteneurs en chemins Windows.
+case "$(uname -s)" in
+  MINGW*|MSYS*) export MSYS_NO_PATHCONV=1 ;;
+esac
+
 cd "$(dirname "$0")/.."
 
 if [[ ! -f .env ]]; then
@@ -25,7 +30,7 @@ if [[ ! -s "$sql" || ! -s "$medias" ]]; then
   echo "Sauvegarde incomplète : $sql et $medias sont nécessaires." >&2
   exit 2
 fi
-tar -tzf "$medias" | grep -Eq '^uploads(/|$)' || {
+tar -tzf "$medias" | grep -E '^uploads(/|$)' >/dev/null || {
   echo "L'archive média ne contient pas uploads/." >&2
   exit 2
 }
@@ -59,7 +64,11 @@ docker compose run --rm -T --entrypoint tar cli -xzf "/sauvegardes/medias-${date
 
 shopt -s nullglob
 themes=(theme/*.zip)
-if (( ${#themes[@]} > 0 )); then
+if [[ -f theme/cave-de-ben/style.css ]]; then
+  docker compose run --rm -T --entrypoint sh cli -c \
+    'mkdir -p /var/www/html/wp-content/themes/cave-de-ben && cp -R /theme/cave-de-ben/. /var/www/html/wp-content/themes/cave-de-ben/'
+  docker compose run --rm -T cli wp theme activate cave-de-ben
+elif (( ${#themes[@]} > 0 )); then
   docker compose run --rm -T cli wp theme install "/${themes[0]}" --activate
 fi
 docker compose run --rm -T cli wp rewrite flush

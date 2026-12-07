@@ -34,6 +34,8 @@ services:
 
   cli:
     image: wordpress:cli
+    # L'image CLI utilise uid 82, tandis que l'image Apache possède les fichiers en uid 33.
+    user: "33:33"
     profiles: ["tools"]
     depends_on:
       mariadb:
@@ -41,6 +43,7 @@ services:
       wordpress:
         condition: service_started
     environment:
+      HOME: /tmp
       WORDPRESS_DB_HOST: mariadb:3306
       WORDPRESS_DB_NAME: ${DB_NAME:?Renseigner DB_NAME dans .env}
       WORDPRESS_DB_USER: ${DB_USER:?Renseigner DB_USER dans .env}

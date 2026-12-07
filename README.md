@@ -26,14 +26,16 @@ En cours. Les éléments ci-dessous couvrent les parties 5, 6 et 7 du sujet.
 
 Docker Desktop et Docker Compose sont nécessaires. Copiez `.env.example` vers `.env`, puis renseignez les cinq variables (dont `WP_PORT=8080`) avec des mots de passe locaux. Le fichier `.env` reste hors de Git.
 
-La sauvegarde attendue dans `sauvegardes/` est une paire de fichiers du même jour : `base-AAAA-MM-JJ.sql` (export `wp db export`) et `medias-AAAA-MM-JJ.tar.gz` (archive contenant `uploads/`, créée depuis `wp-content`). Le thème exporté est à placer en ZIP dans `theme/`.
+La sauvegarde attendue dans `sauvegardes/` est une paire de fichiers du même jour : `base-AAAA-MM-JJ.sql` (export `wp db export`) et `medias-AAAA-MM-JJ.tar.gz` (archive contenant `uploads/`, créée depuis `wp-content`). Le thème livré dans `theme/cave-de-ben/` est recopié lors de la restauration ; un thème exporté en ZIP dans `theme/` est également pris en charge.
 
 ```bash
 docker compose up -d
 bash scripts/restauration.sh AAAA-MM-JJ
 ```
 
-Sans date, le script prend la sauvegarde SQL la plus récente. Il **remplace la base locale**, importe les médias, adapte les URLs avec `wp search-replace`, installe WooCommerce et active le premier ZIP trouvé dans `theme/`. La boutique est ensuite accessible sur [localhost:8080](http://localhost:8080). Une capture de la boutique restaurée doit être enregistrée dans `captures/` après réception de la sauvegarde complète.
+Sans date, le script prend la sauvegarde SQL la plus récente. Il **remplace la base locale**, importe les médias, adapte les URLs avec `wp search-replace`, installe WooCommerce et active le thème du dépôt. La boutique est ensuite accessible sur [localhost:8080](http://localhost:8080). Une capture de la boutique restaurée doit être enregistrée dans `captures/`.
+
+Restauration du 7 décembre 2026 vérifiée sur une autre machine : 13 produits publiés, thème `cave-de-ben` actif, images visibles et API produits accessible. [Capture de la boutique restaurée dans Docker](captures/6_restauration_docker.png).
 
 Sur un serveur, une tâche cron lancerait chaque nuit `scripts/sauvegarde.sh`. Les archives seraient ensuite copiées vers un stockage distant, sur un autre disque que le site. Chez un hébergeur mutualisé avec cPanel, les fichiers passeraient par SFTP ou le gestionnaire de fichiers, la base par phpMyAdmin, `wp-config.php` serait adapté à la base de l'hébergeur et le certificat HTTPS activé. Docker facilite ici la reconstruction locale reproductible ; cPanel convient quand l'hébergeur ne donne pas accès à Docker.
 
@@ -55,6 +57,7 @@ Le dépôt versionne la charte, les scripts, la collection API et le thème expo
 | --- | --- | --- |
 | Secrets dans `.env`, ignorés par Git ; `wp-config.php` ignoré | En place dans le dépôt | Divulgation d'identifiants de base de données ou de clés lors d'un push |
 | Éditeur de fichiers WordPress désactivé (`DISALLOW_FILE_EDIT`) | En place dans Docker | Modification de PHP depuis l'administration après compromission d'un compte |
+| Routes REST des utilisateurs masquées aux visiteurs | En place dans le thème | Énumération des identifiants de connexion via l'API publique |
 | Comptes nominatifs, administrateur non nommé `admin`, rôles limités au besoin | À vérifier lors de la restauration et à appliquer en production | Prise de contrôle facilitée par un identifiant connu ou des droits excessifs |
 | Double authentification des comptes administrateurs | À appliquer en production | Prise de contrôle à partir d'un mot de passe divulgué |
 | HTTPS obligatoire sur le site et l'administration | À appliquer en production | Interception des identifiants et des données de commande en transit |
