@@ -12,8 +12,8 @@ ou retrait en point relais.
 
 ## Logo
 
-`logo.svg` (fond transparent) : une grappe stylisée et le nom.
-Version carrée pour l'icône du site : `icone.svg`.
+`logo.svg` / `logo.png` (fond transparent) : une grappe stylisée et le nom.
+Version carrée pour l'icône du site : `icone.svg` / `icone.png`.
 
 ## Couleurs
 
@@ -26,10 +26,10 @@ Version carrée pour l'icône du site : `icone.svg`.
 
 ## Polices
 
-- Titres : **Playfair Display** (serif, ça rappelle une étiquette de vin)
-- Texte : **Lato** (lisible sur mobile)
+- Titres : **Vollkorn** (serif, ça rappelle une étiquette de vin)
+- Texte : **Fira Sans** (lisible sur mobile)
 
-Les deux viennent de Google Fonts, on les ajoute depuis la bibliothèque de polices de WordPress.
+Les deux sont livrées avec Twenty Twenty-Five : pas de police externe à charger, et elles sont déclarées dans le `theme.json` du thème.
 
 ## Ton
 

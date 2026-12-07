@@ -1,0 +1,79 @@
+/*
+Theme Name: La Cave de Ben
+Description: Thème enfant de Twenty Twenty-Five aux couleurs de La Cave de Ben (projet B3.2).
+Author: Hugo BOUCHE, Valentin SCHMITT, Ben TOURE
+Template: twentytwentyfive
+Version: 1.0
+Requires at least: 6.7
+License: GNU General Public License v2 or later
+Text Domain: cave-de-ben
+*/
+
+/* Prix en doré, comme sur la charte */
+.woocommerce-Price-amount,
+.wc-block-components-product-price,
+.wp-block-woocommerce-product-price {
+	color: var(--wp--preset--color--accent-2);
+	font-weight: 600;
+}
+
+/* Prix barré de la promo, plus discret */
+del .woocommerce-Price-amount {
+	color: var(--wp--preset--color--accent-4);
+	font-weight: 400;
+}
+
+/* Images produits : coins arrondis et léger cadre */
+.woocommerce ul.products li.product img,
+.wc-block-grid__product-image img,
+.woocommerce-product-gallery img {
+	border-radius: 6px;
+}
+
+/* Bandeau « En promo » aux couleurs de la cave, posé sur l'image pour ne pas décaler la grille */
+.woocommerce ul.products li.product {
+	position: relative;
+}
+.woocommerce ul.products li.product .onsale,
+.woocommerce span.onsale,
+.wc-block-components-product-sale-badge {
+	position: absolute;
+	top: 10px;
+	left: 10px;
+	right: auto;
+	margin: 0;
+	min-height: 0;
+	min-width: 0;
+	padding: 4px 10px;
+	line-height: 1.4;
+	background: var(--wp--preset--color--accent-1);
+	color: var(--wp--preset--color--base);
+	border-radius: 4px;
+	border: 0;
+	font-size: 0.8rem;
+	z-index: 2;
+}
+.woocommerce div.product .woocommerce-product-gallery {
+	position: relative;
+}
+
+/* Catégories de l'accueil : titre lisible sous l'image */
+.woocommerce ul.products li.product-category h2 {
+	font-size: 1.2rem;
+	text-align: center;
+}
+.woocommerce ul.products li.product-category mark.count {
+	background: none;
+	color: var(--wp--preset--color--accent-2);
+}
+
+/* Liste des produits : grille propre sur mobile */
+@media (max-width: 600px) {
+	.woocommerce ul.products[class*="columns-"] li.product {
+		width: 48%;
+		margin-right: 4%;
+	}
+	.woocommerce ul.products[class*="columns-"] li.product:nth-child(2n) {
+		margin-right: 0;
+	}
+}

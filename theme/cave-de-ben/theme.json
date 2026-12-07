@@ -1,0 +1,84 @@
+{
+	"$schema": "https://schemas.wp.org/wp/6.7/theme.json",
+	"version": 3,
+	"settings": {
+		"color": {
+			"palette": [
+				{ "color": "#F6F1E9", "name": "Crème", "slug": "base" },
+				{ "color": "#2B2523", "name": "Presque noir", "slug": "contrast" },
+				{ "color": "#6B1E2E", "name": "Bordeaux", "slug": "accent-1" },
+				{ "color": "#B08D57", "name": "Doré", "slug": "accent-2" },
+				{ "color": "#4A1420", "name": "Bordeaux foncé", "slug": "accent-3" },
+				{ "color": "#6E6560", "name": "Gris chaud", "slug": "accent-4" },
+				{ "color": "#EDE4D7", "name": "Crème foncé", "slug": "accent-5" },
+				{ "color": "color-mix(in srgb, currentColor 20%, transparent)", "name": "Filet", "slug": "accent-6" }
+			]
+		},
+		"typography": {
+			"fontFamilies": [
+				{
+					"name": "Vollkorn",
+					"slug": "vollkorn",
+					"fontFamily": "Vollkorn, Georgia, serif",
+					"fontFace": [
+						{ "src": ["file:./assets/fonts/Vollkorn-VariableFont_wght.woff2"], "fontWeight": "400 900", "fontStyle": "normal", "fontFamily": "Vollkorn" },
+						{ "src": ["file:./assets/fonts/Vollkorn-Italic-VariableFont_wght.woff2"], "fontWeight": "400 900", "fontStyle": "italic", "fontFamily": "Vollkorn" }
+					]
+				},
+				{
+					"name": "Fira Sans",
+					"slug": "fira-sans",
+					"fontFamily": "\"Fira Sans\", Arial, sans-serif",
+					"fontFace": [
+						{ "src": ["file:./assets/fonts/FiraSans-Regular.woff2"], "fontWeight": "400", "fontStyle": "normal", "fontFamily": "Fira Sans" },
+						{ "src": ["file:./assets/fonts/FiraSans-Italic.woff2"], "fontWeight": "400", "fontStyle": "italic", "fontFamily": "Fira Sans" },
+						{ "src": ["file:./assets/fonts/FiraSans-Medium.woff2"], "fontWeight": "500", "fontStyle": "normal", "fontFamily": "Fira Sans" },
+						{ "src": ["file:./assets/fonts/FiraSans-SemiBold.woff2"], "fontWeight": "600", "fontStyle": "normal", "fontFamily": "Fira Sans" },
+						{ "src": ["file:./assets/fonts/FiraSans-Bold.woff2"], "fontWeight": "700", "fontStyle": "normal", "fontFamily": "Fira Sans" }
+					]
+				}
+			]
+		}
+	},
+	"styles": {
+		"color": {
+			"background": "var:preset|color|base",
+			"text": "var:preset|color|contrast"
+		},
+		"typography": {
+			"fontFamily": "var:preset|font-family|fira-sans",
+			"fontWeight": "400",
+			"letterSpacing": "0"
+		},
+		"elements": {
+			"heading": {
+				"color": { "text": "var:preset|color|accent-1" },
+				"typography": { "fontFamily": "var:preset|font-family|vollkorn", "fontWeight": "600", "letterSpacing": "0" }
+			},
+			"link": {
+				"color": { "text": "var:preset|color|accent-1" },
+				":hover": { "color": { "text": "var:preset|color|accent-2" } }
+			},
+			"button": {
+				"color": { "background": "var:preset|color|accent-1", "text": "var:preset|color|base" },
+				"border": { "radius": "4px" },
+				"typography": { "fontWeight": "500" },
+				":hover": { "color": { "background": "var:preset|color|accent-3", "text": "var:preset|color|base" } },
+				":focus": { "color": { "background": "var:preset|color|accent-3", "text": "var:preset|color|base" } }
+			}
+		},
+		"blocks": {
+			"core/site-title": {
+				"typography": { "fontFamily": "var:preset|font-family|vollkorn" },
+				"color": { "text": "var:preset|color|accent-1" }
+			},
+			"core/navigation": {
+				"typography": { "fontSize": "var:preset|font-size|medium", "fontWeight": "500" }
+			}
+		}
+	},
+	"templateParts": [
+		{ "area": "header", "name": "header", "title": "En-tête" },
+		{ "area": "footer", "name": "footer", "title": "Pied de page" }
+	]
+}
