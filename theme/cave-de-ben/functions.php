@@ -10,3 +10,14 @@ add_action( 'wp_enqueue_scripts', function () {
 		wp_get_theme()->get( 'Version' )
 	);
 } );
+
+/**
+ * E-mails WooCommerce : titres en serif bordeaux et prix en doré, comme sur le site.
+ */
+add_filter( 'woocommerce_email_styles', function ( $css ) {
+	return $css . '
+		h1, h2, h3 { color: #6B1E2E !important; font-family: Georgia, "Times New Roman", serif !important; }
+		.amount { color: #B08D57; font-weight: bold; }
+		#template_footer, #template_footer p { color: #6E6560 !important; }
+	';
+} );
