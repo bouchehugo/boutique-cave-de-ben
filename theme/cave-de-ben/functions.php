@@ -12,6 +12,17 @@ add_action( 'wp_enqueue_scripts', function () {
 } );
 
 /**
+ * Sécurité : la liste des utilisateurs n'est plus visible dans l'API REST pour les visiteurs.
+ * Sans ça, /wp-json/wp/v2/users donne les identifiants de connexion à n'importe qui.
+ */
+add_filter( 'rest_endpoints', function ( $endpoints ) {
+	if ( ! is_user_logged_in() ) {
+		unset( $endpoints['/wp/v2/users'], $endpoints['/wp/v2/users/(?P<id>[\d]+)'] );
+	}
+	return $endpoints;
+} );
+
+/**
  * E-mails WooCommerce : titres en serif bordeaux et prix en doré, comme sur le site.
  */
 add_filter( 'woocommerce_email_styles', function ( $css ) {
