@@ -20,7 +20,7 @@ captures/      captures pour ce README
 NOTE.md        note de cadrage (partie 1)
 ```
 
-En cours. Les éléments ci-dessous couvrent les parties 5, 6 et 7 du sujet.
+Les sections ci-dessous couvrent les parties 5, 6 et 7 du sujet.
 
 ## Docker et restauration
 
@@ -37,17 +37,27 @@ Sans date, le script prend la sauvegarde SQL la plus récente. Il **remplace la 
 
 Restauration du 7 décembre 2026 vérifiée sur une autre machine : 13 produits publiés, thème `cave-de-ben` actif, images visibles et API produits accessible. [Capture de la boutique restaurée dans Docker](captures/6_restauration_docker.png).
 
-Sur un serveur, une tâche cron lancerait chaque nuit `scripts/sauvegarde.sh`. Les archives seraient ensuite copiées vers un stockage distant, sur un autre disque que le site. Chez un hébergeur mutualisé avec cPanel, les fichiers passeraient par SFTP ou le gestionnaire de fichiers, la base par phpMyAdmin, `wp-config.php` serait adapté à la base de l'hébergeur et le certificat HTTPS activé. Docker facilite ici la reconstruction locale reproductible ; cPanel convient quand l'hébergeur ne donne pas accès à Docker.
+Sur un serveur, une tâche cron lancerait chaque nuit `scripts/sauvegarde.sh` avec `MASQUER=0`, puis copierait les archives vers un stockage distant, sur un autre disque que le site. Exemple à adapter aux chemins du serveur :
+
+```cron
+0 2 * * * WP_PATH=/srv/wordpress DEST=/srv/sauvegardes MASQUER=0 /bin/bash /srv/boutique/scripts/sauvegarde.sh && rsync -a /srv/sauvegardes/ sauvegardes@example.net:/archives/boutique/
+```
+
+La sauvegarde de démonstration versionnée est masquée ; une vraie sauvegarde complète avec `MASQUER=0` doit rester hors du dépôt. Une extension comme UpdraftPlus ajoute la planification, l'envoi vers un stockage distant et la restauration depuis l'administration, mais dépend d'un WordPress qui démarre encore. L'installation et un essai d'UpdraftPlus sur le site **Local** de Ben restent à confirmer par la personne qui possède ce site.
+
+Chez un hébergeur mutualisé avec cPanel, les fichiers passeraient par SFTP ou le gestionnaire de fichiers, la base par phpMyAdmin, `wp-config.php` serait adapté à la base de l'hébergeur et le certificat HTTPS activé. Docker facilite ici la reconstruction locale reproductible ; cPanel convient quand l'hébergeur ne donne pas accès à Docker.
 
 ## API WooCommerce
 
 Importer `api/boutique.postman_collection.json` dans Postman, puis exécuter les requêtes dans l'ordre. La variable `baseUrl` vaut `http://localhost:8080`. La boutique restaurée doit contenir au moins un produit simple achetable et le virement bancaire (`bacs`) doit être activé pour que le parcours d'achat réussisse.
 
-1. **Produits** : `Accept: application/json` est envoyé ; la réponse JSON donne les produits, leur prix et `currency_minor_unit`. Le test vérifie le statut 200 et le prix en centimes.
-2. **Panier** : `Accept: application/json` est envoyé ; le `Cart-Token` reçu en réponse est mémorisé par Postman.
-3. **Ajout au panier** : `Content-Type: application/json` et le `Cart-Token` mémorisé sont envoyés ; le test vérifie le statut 201 et que le jeton figurait bien dans la requête.
-4. **Commande** : `Content-Type: application/json` et `Cart-Token` sont envoyés ; le test vérifie le statut 200 et l'identifiant de commande renvoyé. La commande doit aussi être visible dans l'administration WooCommerce.
-5. **Commandes sans clé** : aucune clé API n'est envoyée à `/wp-json/wc/v3/orders` ; le statut 401 confirme que les données privées des commandes ne sont pas ouvertes aux visiteurs anonymes.
+1. **Produits** : `Accept: application/json` est envoyé ; la réponse porte `Content-Type: application/json` et donne les prix avec `currency_minor_unit`. Le test vérifie le statut 200 et le prix en centimes.
+2. **Panier** : `Accept: application/json` est envoyé ; le `Cart-Token` reçu dans les en-têtes de réponse est mémorisé par Postman.
+3. **Ajout au panier** : `Content-Type: application/json` et le `Cart-Token` mémorisé sont envoyés ; la réponse JSON décrit le panier. Le test vérifie le statut 201 et l'envoi du jeton.
+4. **Commande** : `Content-Type: application/json` et `Cart-Token` sont envoyés ; la réponse JSON contient l'identifiant de commande. Le test vérifie le statut 200 et cet identifiant, puis la commande est retrouvée dans la base WooCommerce.
+5. **Commandes sans clé** : aucun en-tête d'authentification n'est envoyé à `/wp-json/wc/v3/orders` ; la réponse est en JSON avec le statut HTTP 401, confirmant que les données privées des commandes ne sont pas ouvertes aux visiteurs anonymes.
+
+La collection a été exécutée avec Newman sur la boutique restaurée : cinq requêtes et cinq assertions réussies.
 
 ## Git et sécurité
 
