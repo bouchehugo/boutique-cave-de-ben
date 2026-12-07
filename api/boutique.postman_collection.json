@@ -1,0 +1,239 @@
+{
+  "info": {
+    "name": "La Cave de Ben - API WooCommerce",
+    "description": "Requêtes du cours CMS et e-commerce. Lancer dans l'ordre : le jeton du panier (Cart-Token) est mémorisé automatiquement dans la variable de collection cartToken.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "cartToken",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Liste des produits",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Produits et prix en centimes\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const products = pm.response.json();",
+              "  pm.expect(products).to.be.an(\"array\").that.is.not.empty;",
+              "  pm.expect(products[0].prices.currency_minor_unit).to.eql(2);",
+              "});",
+              "const simple = pm.response.json().find(p => p.type === \"simple\" && p.is_purchasable && p.is_in_stock);",
+              "if (simple) pm.collectionVariables.set(\"productId\", simple.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/wp-json/wc/store/v1/products?per_page=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "wp-json",
+            "wc",
+            "store",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "per_page",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Panier (obtenir le Cart-Token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Cart-Token reçu\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.headers.get(\"Cart-Token\")).to.be.a(\"string\").that.is.not.empty;",
+              "});",
+              "pm.collectionVariables.set(\"cartToken\", pm.response.headers.get(\"Cart-Token\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/wp-json/wc/store/v1/cart",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "wp-json",
+            "wc",
+            "store",
+            "v1",
+            "cart"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Ajouter au panier",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Article ajouté avec Cart-Token envoyé\", function () {",
+              "  pm.response.to.have.status(201);",
+              "  pm.expect(pm.request.headers.get(\"Cart-Token\")).to.eql(pm.collectionVariables.get(\"cartToken\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cart-Token",
+            "value": "{{cartToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": {{productId}},\n  \"quantity\": 2\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/wp-json/wc/store/v1/cart/add-item",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "wp-json",
+            "wc",
+            "store",
+            "v1",
+            "cart",
+            "add-item"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Passer commande (virement bancaire)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cart-Token",
+            "value": "{{cartToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"billing_address\": { \"first_name\": \"Camille\", \"last_name\": \"Martin\", \"address_1\": \"8 rue Réaumur\", \"city\": \"Paris\", \"postcode\": \"75002\", \"country\": \"FR\", \"email\": \"test@kalisso.com\", \"phone\": \"0100000000\" },\n  \"shipping_address\": { \"first_name\": \"Camille\", \"last_name\": \"Martin\", \"address_1\": \"8 rue Réaumur\", \"city\": \"Paris\", \"postcode\": \"75002\", \"country\": \"FR\" },\n  \"payment_method\": \"bacs\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/wp-json/wc/store/v1/checkout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "wp-json",
+            "wc",
+            "store",
+            "v1",
+            "checkout"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Commande créée dans WooCommerce\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().order_id).to.be.a(\"number\").above(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Commandes sans clé refusées",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"API privée refusée sans clé\", function () {",
+              "  pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/wp-json/wc/v3/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "wp-json",
+            "wc",
+            "v3",
+            "orders"
+          ]
+        }
+      }
+    }
+  ]
+}

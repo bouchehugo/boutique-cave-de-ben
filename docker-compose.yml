@@ -1,0 +1,58 @@
+services:
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:?Renseigner DB_NAME dans .env}
+      MARIADB_USER: ${DB_USER:?Renseigner DB_USER dans .env}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Renseigner DB_PASSWORD dans .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Renseigner DB_ROOT_PASSWORD dans .env}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WP_PORT:?Renseigner WP_PORT dans .env}:80"
+    environment:
+      WORDPRESS_DB_HOST: mariadb:3306
+      WORDPRESS_DB_NAME: ${DB_NAME:?Renseigner DB_NAME dans .env}
+      WORDPRESS_DB_USER: ${DB_USER:?Renseigner DB_USER dans .env}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?Renseigner DB_PASSWORD dans .env}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('DISALLOW_FILE_EDIT', true);
+        define('WP_DEBUG_DISPLAY', false);
+    volumes:
+      - wp_data:/var/www/html
+
+  cli:
+    image: wordpress:cli
+    # L'image CLI utilise uid 82, tandis que l'image Apache possède les fichiers en uid 33.
+    user: "33:33"
+    profiles: ["tools"]
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      wordpress:
+        condition: service_started
+    environment:
+      HOME: /tmp
+      WORDPRESS_DB_HOST: mariadb:3306
+      WORDPRESS_DB_NAME: ${DB_NAME:?Renseigner DB_NAME dans .env}
+      WORDPRESS_DB_USER: ${DB_USER:?Renseigner DB_USER dans .env}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?Renseigner DB_PASSWORD dans .env}
+    volumes:
+      - wp_data:/var/www/html
+      - ./sauvegardes:/sauvegardes:ro
+      - ./theme:/theme:ro
+
+volumes:
+  db_data:
+  wp_data:

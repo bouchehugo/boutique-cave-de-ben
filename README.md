@@ -73,13 +73,9 @@ Voir la partie [Restaurer avec Docker](#restaurer-avec-docker) plus bas : `docke
 |---|---|
 | ![Boutique](captures/3_boutique.png) | ![Téléphone](captures/5_telephone.png) |
 
-| Panier | Commande reçue |
-|---|---|
-| ![Panier](captures/4_panier.png) | ![Commande](captures/4_commande.png) |
-
-| E-mail de confirmation (Mailpit) | Boutique restaurée dans Docker |
-|---|---|
-| ![E-mail](captures/4_email.png) | ![Docker](captures/6_docker.png) |
+| Boutique restaurée dans Docker |
+|---|
+| ![Docker](captures/6_restauration_docker.png) |
 
 ## Sources des images
 
@@ -94,11 +90,13 @@ Aucune image ne vient du site d'une marque ou d'un domaine viticole. Les noms de
 La collection Postman est dans [api/boutique.postman_collection.json](api/boutique.postman_collection.json) (variable `baseUrl`, un test par requête).
 Ce qui passe dans les en-têtes, requête par requête :
 
-- **`GET /wp-json/wc/store/v1/products`** : on envoie juste la requête, sans authentification (l'API Store est publique, c'est elle qu'utilise le site). La réponse revient en `Content-Type: application/json` avec `X-WP-Total` (nombre total de produits, 13) et `X-WP-TotalPages` pour la pagination. Les prix sont en centimes, d'où `currency_minor_unit: 2`.
-- **`GET /wp-json/wc/store/v1/cart`** : pas d'en-tête particulier à l'envoi. La réponse contient un en-tête **`Cart-Token`** (un jeton JWT qui identifie ce panier) et un `Nonce`. On mémorise `Cart-Token` dans une variable Postman.
+- **`GET /wp-json/wc/store/v1/products`** : la collection envoie `Accept: application/json`, sans authentification. La réponse revient en `Content-Type: application/json`. Les prix sont en centimes, d'où `currency_minor_unit: 2`.
+- **`GET /wp-json/wc/store/v1/cart`** : la collection envoie `Accept: application/json`. La réponse contient un en-tête **`Cart-Token`** qui identifie le panier ; on le mémorise dans une variable Postman.
 - **`POST /wp-json/wc/store/v1/cart/add-item`** : on renvoie l'en-tête `Cart-Token` reçu juste avant, plus `Content-Type: application/json` pour le corps (`id` du produit et `quantity`). Réponse **201**, avec le même `Cart-Token` : c'est grâce à lui que le serveur sait à quel panier ajouter l'article, sans cookie.
 - **`POST /wp-json/wc/store/v1/checkout`** : on envoie toujours `Cart-Token` et le corps JSON (adresse de facturation, `payment_method: bacs`). La réponse donne le numéro de commande, qui apparaît ensuite dans WooCommerce > Commandes.
 - **`GET /wp-json/wc/v3/orders` sans clé** : aucun en-tête `Authorization`, donc réponse **401** (`woocommerce_rest_cannot_view`). C'est une bonne nouvelle : cette API d'administration donne les noms, adresses et e-mails des clients. Elle exige une clé API WooCommerce (clé client `ck_…` + secret `cs_…`, en Basic Auth et uniquement en HTTPS).
+
+La collection a été exécutée avec Newman sur la boutique restaurée : cinq requêtes et cinq assertions réussies, dont une commande créée dans WooCommerce.
 
 ## Sécurité
 
@@ -108,15 +106,16 @@ Ce qui passe dans les en-têtes, requête par requête :
 | Mot de passe admin long et unique, généré par un gestionnaire de mots de passe (en local on a gardé un mot de passe simple, c'est un site de test qui ne sort pas de nos machines) | Mot de passe deviné ou réutilisé depuis un autre site | Prévu en production |
 | Liste des utilisateurs masquée dans l'API REST (`/wp-json/wp/v2/users` renvoie 404 aux visiteurs, voir `theme/cave-de-ben/functions.php`) | Récupération des identifiants de connexion pour attaquer le formulaire | En place |
 | Aucun secret dans Git : `.env` ignoré, clés Stripe saisies dans l'admin, sauvegarde versionnée avec les clés et empreintes de mots de passe remplacées | Fuite de clés de paiement ou de mots de passe via le dépôt public | En place |
+| Éditeur de fichiers WordPress désactivé dans Docker (`DISALLOW_FILE_EDIT`) | Modification de PHP depuis l'administration après compromission d'un compte | En place |
 | API d'administration WooCommerce protégée par clé (401 sans clé), clés en lecture seule si besoin | Lecture des commandes et des données clients par n'importe qui | En place |
 | HTTPS obligatoire en production (certificat Let's Encrypt) | Interception des identifiants et des données de commande | Prévu |
 | Double authentification pour les comptes admin (extension Two Factor) et limitation des tentatives de connexion (Limit Login Attempts Reloaded) | Mot de passe volé ou deviné | Prévu |
 | Mises à jour automatiques de WordPress, des extensions et du thème parent | Failles connues exploitées par des robots | Prévu |
 | Rôles au plus juste : Ben en « Gestionnaire de boutique », pas administrateur | Une erreur ou un compte piraté qui casse tout le site | Prévu |
 
-À propos du contrôle `git grep -nE "ck_|cs_|password|DB_PASSWORD"` : il renvoie seulement des faux positifs
+À propos du contrôle `git grep -nE "ck_|cs_|password|DB_PASSWORD"` : il remonte des noms de variables sans valeur secrète et des faux positifs
 (`stock_quantity` contient « ck_ », `bacs_settings` contient « cs_ », la colonne `post_password` de WordPress...).
-Aucune clé ni aucun mot de passe.
+La recherche de motifs de clés dans l'historique n'a trouvé aucune clé renseignée.
 
 ## Sauvegarde
 
@@ -143,7 +142,7 @@ en gardant 30 jours d'historique. Si le serveur brûle, la sauvegarde est ailleu
 
 ## Restaurer avec Docker
 
-Voir `docker-compose.yml` (services `db` en MariaDB, `wordpress` et `cli` en `wordpress:cli`) et `scripts/restauration.sh`.
+Voir `docker-compose.yml` (services `mariadb`, `wordpress` et `cli` en `wordpress:cli`) et `scripts/restauration.sh`.
 Les mots de passe sont dans un `.env` (non versionné) à créer à partir de `.env.example`.
 
 ```bash
@@ -152,10 +151,9 @@ docker compose up -d
 bash scripts/restauration.sh
 ```
 
-Le script importe la base, change l'adresse avec `wp search-replace 'http://boutique.local' 'http://localhost:8080'`
-(jamais à la main dans le SQL : WordPress stocke des données sérialisées dont la longueur casserait),
-installe WooCommerce et Stripe, active le thème et remet un mot de passe admin (celui du `.env`),
-puisque la sauvegarde n'en contient pas. La boutique tourne ensuite sur http://localhost:8080.
+Le script importe la base, change l'adresse avec `wp search-replace` (jamais à la main dans le SQL : WordPress stocke des données sérialisées dont la longueur casserait),
+installe WooCommerce, remet les médias et active le thème. La boutique tourne ensuite sur [localhost:8080](http://localhost:8080).
+La sauvegarde de démonstration a ses empreintes de mots de passe remplacées : pour se connecter à l'administration Docker, il faut définir un nouveau mot de passe local pour `caviste` avec WP-CLI. La restauration publique, ses 13 produits et leurs images ont été vérifiés sur une autre machine ; voir la capture ci-dessus.
 
 ## Chez un hébergeur mutualisé (cPanel)
 
