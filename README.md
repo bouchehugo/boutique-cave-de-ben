@@ -180,3 +180,22 @@ On a installé **UpdraftPlus** sur le site Local et lancé une sauvegarde.
 
 - **Ce qu'elle fait de plus que notre script** : planification depuis l'admin (sans cron à écrire), envoi automatique vers un stockage distant (Google Drive, Dropbox, S3...), restauration en un clic depuis l'admin, et sauvegarde séparée des extensions et thèmes.
 - **Ce qu'elle fait de moins** : elle vit à l'intérieur de WordPress. Si le site ne démarre plus (base corrompue, extension qui plante, serveur perdu), on ne peut plus accéder à l'admin pour restaurer. Notre script et la restauration Docker marchent même quand WordPress est complètement cassé. Et c'est une extension de plus à mettre à jour.
+
+## Bonus : mini-extension maison
+
+Dans le panier, un message indique combien il manque pour avoir la livraison offerte (seuil de 80 €) :
+« Plus que X € pour la livraison offerte » tant qu'on est en dessous, puis « Livraison offerte ! » quand on dépasse.
+
+Le code est dans `extensions/cave-livraison-offerte/cave-livraison-offerte.php` (moins de 50 lignes).
+Le message est calculé au chargement de la page : après avoir changé une quantité, il faut recharger le panier.
+
+Pour l'activer :
+
+```
+cp -r extensions/cave-livraison-offerte wp-content/plugins/
+wp plugin activate cave-livraison-offerte
+```
+
+| Panier sous 80 € | Panier au-dessus de 80 € |
+|---|---|
+| ![Extension, panier sous 80 €](captures/7_extension_moins_80.png) | ![Extension, livraison offerte](captures/8_extension_livraison_offerte.png) |
