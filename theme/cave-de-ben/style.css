@@ -3,7 +3,7 @@ Theme Name: La Cave de Ben
 Description: Thème enfant de Twenty Twenty-Five aux couleurs de La Cave de Ben (projet B3.2).
 Author: Hugo BOUCHE, Valentin SCHMITT, Ben TOURE
 Template: twentytwentyfive
-Version: 1.0
+Version: 1.1
 Requires at least: 6.7
 License: GNU General Public License v2 or later
 Text Domain: cave-de-ben
@@ -55,6 +55,18 @@ del .woocommerce-Price-amount {
 }
 .woocommerce div.product .woocommerce-product-gallery {
 	position: relative;
+}
+
+/* Le bloc « code court » ajoute des <br> entre les éléments des produits : on les masque */
+.woocommerce ul.products li.product a > br,
+.woocommerce ul.products li.product > br,
+.woocommerce ul.products li.product a > p:empty {
+	display: none;
+}
+
+/* Le titre est déjà dans notre bandeau en haut de la boutique : pas besoin de le répéter */
+.woocommerce-products-header__title.page-title {
+	display: none;
 }
 
 /* Catégories de l'accueil : titre lisible sous l'image */
