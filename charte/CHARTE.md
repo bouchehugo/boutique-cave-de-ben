@@ -1,6 +1,9 @@
 # Charte - La Cave de Ben
 
-Caviste indépendant à Paris (fictif). Vins de petits domaines, conseils, coffrets cadeaux.
+Petite cave indépendante à Paris (tout est fictif : nom, adresse, e-mails). Ben vend des vins
+de petits domaines français, entre 9 et 45 € la bouteille, et quelques coffrets cadeaux.
+Il ne vendait qu'en boutique et veut maintenant vendre en ligne, avec livraison en France
+ou retrait en point relais.
 
 ## Nom et slogan
 

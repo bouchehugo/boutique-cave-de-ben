@@ -6,6 +6,8 @@ Groupe : Hugo BOUCHE, Valentin SCHMITT, Ben TOURE.
 Boutique en ligne d'un caviste parisien fictif, faite avec WordPress + WooCommerce
 (thème Twenty Twenty-Five modifié).
 
+Le client et sa charte (nom, logo, couleurs, polices, ton) : [charte/CHARTE.md](charte/CHARTE.md).
+
 ## Contenu du dépôt
 
 ```
