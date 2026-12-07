@@ -185,6 +185,8 @@ foreach ( $zone->get_shipping_methods() as $methode ) {
 		update_option( 'woocommerce_free_shipping_' . $methode->instance_id . '_settings', array( 'title' => 'Livraison offerte (dès 80 €)', 'requires' => 'min_amount', 'min_amount' => '80', 'ignore_discounts' => 'no' ) );
 	}
 }
+// on vide le cache des tarifs de livraison pour que les paniers en cours voient les nouveaux prix
+WC_Cache_Helper::get_transient_version( 'shipping', true );
 WP_CLI::log( 'Zone France : Colissimo 7,90 € TTC, point relais 4,90 € TTC, offerte dès 80 €.' );
 update_option( 'woocommerce_ship_to_countries', 'specific' );
 update_option( 'woocommerce_specific_ship_to_countries', array( 'FR' ) );
