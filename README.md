@@ -73,9 +73,13 @@ Voir la partie [Restaurer avec Docker](#restaurer-avec-docker) plus bas : `docke
 |---|---|
 | ![Boutique](captures/3_boutique.png) | ![Téléphone](captures/5_telephone.png) |
 
-| Boutique restaurée dans Docker |
-|---|
-| ![Docker](captures/6_restauration_docker.png) |
+| Panier | Commande reçue |
+|---|---|
+| ![Panier](captures/4_panier.png) | ![Commande](captures/4_commande.png) |
+
+| E-mail de confirmation (Mailpit) | Boutique restaurée dans Docker |
+|---|---|
+| ![E-mail](captures/4_email.png) | ![Docker](captures/6_restauration_docker.png) |
 
 ## Sources des images
 
