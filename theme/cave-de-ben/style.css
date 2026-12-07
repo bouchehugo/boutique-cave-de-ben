@@ -67,8 +67,27 @@ del .woocommerce-Price-amount {
 	color: var(--wp--preset--color--accent-2);
 }
 
-/* Liste des produits : grille propre sur mobile */
+/* En-tête : le logo ne doit jamais être écrasé par le menu */
+header .wp-block-site-logo {
+	flex-shrink: 0;
+}
+
+/* Liste des produits et en-tête : version téléphone (vérifiée à 390 px) */
 @media (max-width: 600px) {
+	header .wp-block-site-logo img {
+		width: 125px !important;
+		height: auto;
+	}
+	header .wp-block-group {
+		gap: 8px !important;
+	}
+	header .wc-block-mini-cart__button,
+	header .wc-block-customer-account a {
+		padding: 4px;
+	}
+	.wp-block-cover h1 {
+		font-size: 2rem !important;
+	}
 	.woocommerce ul.products[class*="columns-"] li.product {
 		width: 48%;
 		margin-right: 4%;
