@@ -199,3 +199,9 @@ wp plugin activate cave-livraison-offerte
 | Panier sous 80 € | Panier au-dessus de 80 € |
 |---|---|
 | ![Extension, panier sous 80 €](captures/7_extension_moins_80.png) | ![Extension, livraison offerte](captures/8_extension_livraison_offerte.png) |
+
+## Qui a fait quoi
+
+- **Hugo BOUCHE** : charte du client, note de cadrage, catalogue et réglages de vente, thème, sauvegarde, README.
+- **Valentin SCHMITT** : Docker, script de restauration, collection Postman.
+- **Ben TOURE** : mini-extension « livraison offerte », tests de commande et captures de l'extension.
