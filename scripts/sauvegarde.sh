@@ -23,6 +23,16 @@ chemin() {
   if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else echo "$1"; fi
 }
 
+# Sous Windows avec Local, le wp.bat fourni casse sur les chemins avec espaces :
+# on appelle directement le wp-cli.phar de Local avec le PHP du shell du site
+if command -v cygpath >/dev/null 2>&1 && [ -n "${LOCALAPPDATA:-}" ]; then
+  PHAR="$(cygpath -u "$LOCALAPPDATA")/Programs/Local/resources/extraResources/bin/wp-cli/wp-cli.phar"
+  if [ -f "$PHAR" ]; then
+    PHAR_WIN="$(cygpath -w "$PHAR")"
+    wp() { php "$PHAR_WIN" "$@"; }
+  fi
+fi
+
 if [ ! -f "$SITE/wp-config.php" ]; then
   echo "Pas de wp-config.php dans $SITE : lancez le script depuis le dossier du site ou définissez WP_PATH." >&2
   exit 1
