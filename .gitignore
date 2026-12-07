@@ -1,6 +1,8 @@
 # secrets
 .env
-*.env.local
+.env.*
+!.env.example
+wp-config.php
 
 # coeur de WordPress (se réinstalle)
 wordpress/
@@ -16,6 +18,7 @@ wp-content/plugins/
 wp-content/upgrade/
 wp-content/cache/
 wp-content/uploads/
+wp-content/debug.log
 
 # divers
 node_modules/

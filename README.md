@@ -20,7 +20,7 @@ captures/      captures pour ce README
 NOTE.md        note de cadrage (partie 1)
 ```
 
-En cours. Les éléments ci-dessous couvrent les parties 5 et 7 du sujet.
+En cours. Les éléments ci-dessous couvrent les parties 5, 6 et 7 du sujet.
 
 ## Docker et restauration
 
@@ -46,3 +46,19 @@ Importer `api/boutique.postman_collection.json` dans Postman, puis exécuter les
 3. **Ajout au panier** : `Content-Type: application/json` et le `Cart-Token` mémorisé sont envoyés ; le test vérifie le statut 201 et que le jeton figurait bien dans la requête.
 4. **Commande** : `Content-Type: application/json` et `Cart-Token` sont envoyés ; le test vérifie le statut 200 et l'identifiant de commande renvoyé. La commande doit aussi être visible dans l'administration WooCommerce.
 5. **Commandes sans clé** : aucune clé API n'est envoyée à `/wp-json/wc/v3/orders` ; le statut 401 confirme que les données privées des commandes ne sont pas ouvertes aux visiteurs anonymes.
+
+## Git et sécurité
+
+Le dépôt versionne la charte, les scripts, la collection API et le thème exporté. Le cœur WordPress, les extensions installées, les caches, les médias du site local et les fichiers `.env` restent hors de Git. `.env.example` ne contient que les noms des variables. Avant de publier une sauvegarde de démonstration, il faut vérifier qu'elle ne contient ni clé API, ni mot de passe réel, ni données personnelles réelles. Des commits de Hugo et de Valentin figurent déjà dans l'historique.
+
+| Mesure | État | Risque couvert |
+| --- | --- | --- |
+| Secrets dans `.env`, ignorés par Git ; `wp-config.php` ignoré | En place dans le dépôt | Divulgation d'identifiants de base de données ou de clés lors d'un push |
+| Éditeur de fichiers WordPress désactivé (`DISALLOW_FILE_EDIT`) | En place dans Docker | Modification de PHP depuis l'administration après compromission d'un compte |
+| Comptes nominatifs, administrateur non nommé `admin`, rôles limités au besoin | À vérifier lors de la restauration et à appliquer en production | Prise de contrôle facilitée par un identifiant connu ou des droits excessifs |
+| Double authentification des comptes administrateurs | À appliquer en production | Prise de contrôle à partir d'un mot de passe divulgué |
+| HTTPS obligatoire sur le site et l'administration | À appliquer en production | Interception des identifiants et des données de commande en transit |
+
+En production, prévoir aussi la limitation des tentatives de connexion, les mises à jour régulières et des sauvegardes testées sur un autre disque.
+
+Contrôle avant chaque push : `git status --short`, puis `git grep -nEi 'ck_|cs_|sk_(live|test)_|password|DB_PASSWORD'`. Cette recherche large remonte aussi des faux positifs comme `stock_quantity`. Les lignes `DB_PASSWORD` dans `.env.example` et `docker-compose.yml` sont des **noms de variables sans valeur secrète** ; toute valeur réelle trouvée dans un fichier suivi doit être retirée avant publication. Le fichier `.env` local n'est jamais ajouté à Git.
