@@ -1,0 +1,3 @@
+# les scripts shell doivent garder des fins de ligne Unix (sinon ils plantent sous Linux / Docker)
+*.sh text eol=lf
+*.sql -text
