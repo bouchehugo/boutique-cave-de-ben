@@ -4,13 +4,16 @@
 # Usage, depuis le dossier du site WordPress (celui qui contient wp-config.php) :
 #   bash /chemin/vers/le/depot/scripts/sauvegarde.sh
 # Variables possibles :
-#   WP_PATH  dossier du site (par défaut : le dossier courant)
-#   DEST     dossier des sauvegardes (par défaut : sauvegardes/ du dépôt)
+#   WP_PATH   dossier du site (par défaut : le dossier courant)
+#   DEST      dossier des sauvegardes (par défaut : sauvegardes/ du dépôt)
+#   MASQUER   1 (par défaut) = clés Stripe et mots de passe retirés du .sql, pour pouvoir le mettre dans Git
+#             0 = export complet, pour une vraie sauvegarde stockée hors du dépôt
 set -euo pipefail
 
 DEPOT="$(cd "$(dirname "$0")/.." && pwd)"
 SITE="${WP_PATH:-$(pwd)}"
 DEST="${DEST:-$DEPOT/sauvegardes}"
+MASQUER="${MASQUER:-1}"
 DATE="$(date +%F)"
 
 mkdir -p "$DEST"
@@ -25,8 +28,19 @@ if [ ! -f "$SITE/wp-config.php" ]; then
   exit 1
 fi
 
-# la base : produits, commandes, réglages, pages
-wp db export "$(chemin "$DEST/base-$DATE.sql")" --path="$(chemin "$SITE")"
+SQL="$(chemin "$DEST/base-$DATE.sql")"
+
+if [ "$MASQUER" = "0" ]; then
+  # la base complète : produits, commandes, réglages, pages
+  wp db export "$SQL" --path="$(chemin "$SITE")"
+else
+  # même export, mais les clés Stripe et les empreintes de mots de passe sont remplacées dans le fichier
+  # (la base du site n'est pas modifiée ; search-replace garde les données sérialisées valides)
+  wp search-replace '(sk|rk|pk|rt)_(test|live)_[A-Za-z0-9]+|whsec_[A-Za-z0-9]+' 'CLE_RETIREE' \
+    --regex --all-tables-with-prefix --export="$SQL" --path="$(chemin "$SITE")" --quiet
+  # empreintes des mots de passe : remplacées directement dans le fichier exporté (colonne user_pass, non sérialisée)
+  sed -i -E 's/\$(wp\$2y|P)\$[./A-Za-z0-9$]{20,}/MOT_DE_PASSE_RETIRE/g' "$DEST/base-$DATE.sql"
+fi
 
 # les médias : images des produits, logo
 tar -czf "$DEST/medias-$DATE.tar.gz" -C "$SITE/wp-content" uploads
