@@ -46,7 +46,8 @@ if [ "$MASQUER" = "0" ]; then
 else
   # même export, mais les clés Stripe et les empreintes de mots de passe sont remplacées dans le fichier
   # (la base du site n'est pas modifiée ; search-replace garde les données sérialisées valides)
-  wp search-replace '(sk|rk|pk|rt)_(test|live)_[A-Za-z0-9]+|whsec_[A-Za-z0-9]+' 'CLE_RETIREE' \
+  # (clés d'API, secret du webhook, et « client_secret » des paiements de test enregistrés dans les commandes)
+  wp search-replace '(sk|rk|pk|rt|cs)_(test|live)_[A-Za-z0-9_]+|whsec_[A-Za-z0-9]+|(pi|seti)_[A-Za-z0-9]+_secret_[A-Za-z0-9]+' 'CLE_RETIREE' \
     --regex --all-tables-with-prefix --export="$SQL" --path="$(chemin "$SITE")" --quiet
   # empreintes des mots de passe : remplacées directement dans le fichier exporté (colonne user_pass, non sérialisée)
   sed -i -E 's/\$(wp\$2y|P)\$[./A-Za-z0-9$]{20,}/MOT_DE_PASSE_RETIRE/g' "$DEST/base-$DATE.sql"
